@@ -772,7 +772,12 @@ var FOODS=[
 ["Noz, crua",620,14.0,18.4,59.4,"",0,"t597",0],
 ["Salsicha (hot dog)",240,11,5,19,"unidade",50,"x1",1],
 ["Pão de forma branco",260,8,48,3.5,"fatia",25,"x2",1],
-["Pizza de mussarela",265,11,33,9,"fatia",110,"x3",1]
+["Pizza de mussarela",265,11,33,9,"fatia",110,"x3",1],
+["Whey protein isolado (pó)",370,90,3,1.7,"scoop",30,"x4",1],
+["Caseína (pó)",360,75,8,3,"scoop",30,"x5",1],
+["Albumina (pó)",370,80,6,1,"scoop",30,"x6",1],
+["Iogurte grego desnatado",59,10.2,3.6,0.4,"pote",170,"x7",1],
+["Barra de proteína",380,33,38,13,"unidade",45,"x8",1]
 ];
 var MEALDEF={cafe:["Café da manhã","☕",1.5],lanche1:["Lanche da manhã","🍎",1],almoco:["Almoço","🍛",1.5],lanche:["Lanche da tarde","🥪",1],jantar:["Jantar","🍽️",1.5],ceia:["Ceia","🥛",0.8]};
 var ORDER=["cafe","lanche1","almoco","lanche","jantar","ceia"];
@@ -1145,10 +1150,21 @@ function viewSearch(){
   results();
 }
 var STOPW={de:1,da:1,do:1,das:1,dos:1,com:1,e:1,a:1,o:1,em:1};
-var SYNG=[["bolacha","biscoito"],["mussarela","mozarela"],["aipim","macaxeira","mandioca"],["bacon","toucinho"],["refri","refrigerante"],["calabresa","linguica"],["hamburger","hamburguer"]];
-var ALIAS={"Pão francês":"pãozinho pão de sal","Carne moída refogada":"carne moida","Refrigerante (cola)":"coca coca-cola","Mandioca cozida":"aipim macaxeira"};
+var SYNG=[["grego","greco","grega"],["whey","wey","wei"],["iogurte","yogurte","yogurt"],["bolacha","biscoito"],["mussarela","mozarela"],["aipim","macaxeira","mandioca"],["bacon","toucinho"],["refri","refrigerante"],["calabresa","linguica"],["hamburger","hamburguer"]];
+var ALIAS={"Whey protein (pó)":"concentrado proteina suplemento","Whey protein isolado (pó)":"proteina suplemento","Caseína (pó)":"caseina proteina suplemento","Albumina (pó)":"proteina suplemento clara","Barra de proteína":"proteina suplemento","Pasta de amendoim":"amendoim integral","Pão francês":"pãozinho pão de sal","Carne moída refogada":"carne moida","Refrigerante (cola)":"coca coca-cola","Mandioca cozida":"aipim macaxeira"};
 function stemw(w){return w.replace(/s$/,"").replace(/a$/,"o")}
 function stemS(s){return s.split(/[^a-z0-9]+/).filter(Boolean).map(stemw).join(" ")}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=1;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function fuzzy(raw,all){
+  var r=[];
+  all.forEach(function(x){
+    var ws=norm(x.name+(ALIAS[x.name]?" "+ALIAS[x.name]:"")).split(/[^a-z0-9]+/).filter(Boolean);
+    var ok=raw.every(function(t){return ws.some(function(w){return w.indexOf(t)>-1||(t.length>=4&&lev(t,w)<=1)||(t.length>=5&&lev(t,w.slice(0,t.length))<=1)})});
+    if(ok)r.push(x);
+  });
+  r.sort(function(a,b){return a.name.length-b.name.length});
+  return r.slice(0,30);
+}
 function results(){
   var qt=norm($("#q").value||"").trim().replace(/\s+/g," "),raw=qt.split(" ").filter(function(t){return t&&!STOPW[t]}),all=allFoods(),list;
   if(!raw.length){
@@ -1176,6 +1192,7 @@ function results(){
     });
     sc.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]});
     list=sc.slice(0,50).map(function(r){return r[4]});
+    if(!list.length)list=fuzzy(raw,all);
   }
   $("#vis").hidden=raw.length>0;
   $("#rh").textContent=raw.length?"Resultados":(list.length?"Usados recentemente":"");
