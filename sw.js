@@ -1,5 +1,5 @@
 /* Corte Limpo: service worker. Mude VERSION quando trocar ícones ou o manifesto. */
-var VERSION = "v3";
+var VERSION = "v4";
 var CORE = "corte-limpo-core-" + VERSION;
 var RUNTIME = "corte-limpo-fonts-" + VERSION;
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
